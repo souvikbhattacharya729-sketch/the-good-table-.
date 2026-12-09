@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DATA_FILE = path.join(__dirname, 'data.json');
+const FRONTEND_DIR = path.resolve(__dirname, '../frontend');
 const PORT = Number(process.env.PORT || 5000);
 const JWT_SECRET = process.env.JWT_SECRET || 'local-development-secret-change-before-deploy';
 const app = express();
@@ -162,9 +163,9 @@ app.delete('/api/admin/tables/:id', authenticate, adminOnly, async (req, res, ne
   catch (e) { next(e); }
 });
 
-app.get('/admin/login', (_req, res) => res.sendFile(path.join(__dirname, 'admin-login.html')));
-app.get('/', (_req, res) => res.sendFile(path.join(__dirname, 'index.html')));
-app.get('/app.js', (_req, res) => res.sendFile(path.join(__dirname, 'app.js')));
+app.get('/admin/login', (_req, res) => res.sendFile(path.join(FRONTEND_DIR, 'admin-login.html')));
+app.get('/', (_req, res) => res.sendFile(path.join(FRONTEND_DIR, 'index.html')));
+app.get('/app.js', (_req, res) => res.sendFile(path.join(FRONTEND_DIR, 'app.js')));
 app.use((err, _req, res, _next) => { console.error(err); res.status(500).json({ error: 'Internal server error' }); });
 
 async function bootstrap() {

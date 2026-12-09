@@ -3,6 +3,7 @@ services:
     name: the-good-table-api
     runtime: node
     plan: free
+    rootDir: backend
     buildCommand: npm ci
     startCommand: npm start
     healthCheckPath: /api/health
