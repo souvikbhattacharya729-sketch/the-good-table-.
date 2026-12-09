@@ -1,0 +1,24 @@
+{
+  "users": [],
+  "tables": [
+    {
+      "id": "table-window-01",
+      "name": "Window Table 01",
+      "capacity": 2,
+      "active": true
+    },
+    {
+      "id": "table-dining-02",
+      "name": "Dining Room Table 02",
+      "capacity": 4,
+      "active": true
+    },
+    {
+      "id": "table-patio-03",
+      "name": "Patio Table 03",
+      "capacity": 6,
+      "active": true
+    }
+  ],
+  "reservations": []
+}

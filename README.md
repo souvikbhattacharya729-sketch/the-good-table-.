@@ -52,7 +52,7 @@ Delete a reservation with `DELETE {{baseUrl}}/api/reservations/RESERVATION_ID` a
 - `POST /api/reservations`, `GET /api/reservations/mine`, `PATCH /api/reservations/:id`, `DELETE /api/reservations/:id`
 - Admin only: `GET /api/admin/reservations`, `GET /api/admin/tables`, `POST /api/admin/tables`, `PATCH /api/admin/tables/:id`, `DELETE /api/admin/tables/:id`
 
-`backend/data.json` stores users (bcrypt password hashes), tables, and reservations. It is created on first server start and ignored by Git.
+`backend/data.json` stores users (bcrypt password hashes), tables, and reservations. It is created on first server start and ignored by Git because it contains live user data. `backend/data.json.example` is the safe, empty database schema template tracked in Git.
 
 ## Folder layout
 
