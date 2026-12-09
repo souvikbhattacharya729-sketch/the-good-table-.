@@ -1,3 +1,4 @@
+const staticDemo = location.hostname.endsWith('github.io');
 const API_BASE = location.port === '5173' ? 'http://localhost:5001' : '';
 const tables = [
   { n: 1, id: 'table-window-01', c: 2, a: 'Window' },
@@ -74,10 +75,22 @@ async function auth(event) {
     ? { name: document.getElementById('name').value.trim(), email, password }
     : { email, password };
   try {
-    const data = await api(register ? '/api/auth/register' : '/api/auth/login', { method: 'POST', body: JSON.stringify(body) });
+    let data;
+    if (staticDemo) {
+      const users = JSON.parse(localStorage.getItem('good-table-demo-users') || '[]');
+      let user = users.find(item => item.email.toLowerCase() === email.toLowerCase());
+      if (register) {
+        if (user) throw new Error('Email already registered in this browser');
+        user = { id: crypto.randomUUID(), name: body.name, email, role: 'customer' };
+        users.push(user); localStorage.setItem('good-table-demo-users', JSON.stringify(users));
+      } else if (!user) throw new Error('Create a preview account in this browser first');
+      data = { user: { id: user.id, name: user.name, email: user.email, role: 'customer' }, token: 'browser-demo' };
+    } else {
+      data = await api(register ? '/api/auth/register' : '/api/auth/login', { method: 'POST', body: JSON.stringify(body) });
+    }
     localStorage.setItem('good-table-token', data.token);
     localStorage.setItem('good-table-user', JSON.stringify(data.user));
-    closeAuth(); toast(`Welcome, ${data.user.name}!`);
+    closeAuth(); toast(staticDemo ? `Demo mode: welcome, ${data.user.name}.` : `Welcome, ${data.user.name}!`);
   } catch (error) { toast(error.message); }
 }
 async function book() {
@@ -85,18 +98,30 @@ async function book() {
   const table = tables.find(item => item.n === selected);
   if (!table) return;
   try {
-    await api('/api/reservations', { method: 'POST', body: JSON.stringify({
-      tableId: table.id, date: dateInput.value, time: document.getElementById('time').value,
-      guests, occasion: document.getElementById('occasion').value
-    }) });
-    selected = null; render(); toast('Your reservation is saved. See you soon!');
+    const reservation = {
+      id: crypto.randomUUID(), tableId: table.id, tableName: `${table.a} Table ${String(table.n).padStart(2, '0')}`,
+      date: dateInput.value, time: document.getElementById('time').value, guests,
+      occasion: document.getElementById('occasion').value, status: 'confirmed',
+      user: JSON.parse(localStorage.getItem('good-table-user')).name
+    };
+    if (staticDemo) {
+      const bookings = JSON.parse(localStorage.getItem('good-table-demo-bookings') || '[]');
+      bookings.unshift(reservation); localStorage.setItem('good-table-demo-bookings', JSON.stringify(bookings));
+    } else {
+      await api('/api/reservations', { method: 'POST', body: JSON.stringify({
+        tableId: table.id, date: reservation.date, time: reservation.time, guests, occasion: reservation.occasion
+      }) });
+    }
+    selected = null; render(); toast(staticDemo ? 'Demo only: this reservation is saved in this browser.' : 'Your reservation is saved. See you soon!');
   } catch (error) { if (error.message.includes('token')) localStorage.removeItem('good-table-token'); toast(error.message); }
 }
 async function showBookings() {
   if (!token()) { openAuth(); toast('Sign in to view your reservations.'); return; }
   try {
-    const items = await api('/api/reservations/mine');
-    alert(items.length ? items.map(item => `${item.date} · ${item.time} · ${item.tableName} · ${item.guests} guests · ${item.status}`).join('\n') : 'No bookings yet. Reserve a table and your plans will appear here.');
+    const items = staticDemo
+      ? JSON.parse(localStorage.getItem('good-table-demo-bookings') || '[]')
+      : await api('/api/reservations/mine');
+    alert(items.length ? items.map(item => `${item.date} · ${item.time} · ${item.tableName || `Table ${String(item.tableId).padStart(2, '0')}`} · ${item.guests} guests · ${item.status}`).join('\n') : 'No bookings yet. Reserve a table and your plans will appear here.');
   } catch (error) { toast(error.message); }
 }
 render();
